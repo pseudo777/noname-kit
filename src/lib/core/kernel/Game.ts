@@ -2,8 +2,14 @@
 import { EventBus } from './EventBus';
 import { Player } from '../entities/Player';
 import { Logger } from './Logger';
+import { PHASE_ORDER, type PhaseName } from '../constants'; // 引入常量
+//import type { EventName } from '../types'; // 引入类型
 
 export class Game {
+	// 记录当前回合信息
+	currentTurnPlayerId: string | null = null;
+	currentPhase: PhaseName = 'prepare';
+
 	players: Player[] = [];
 	events = new EventBus();
 
@@ -19,5 +25,77 @@ export class Game {
 	async start() {
 		Logger.info('游戏启动...');
 		await this.events.emit('GameStart', { game: this });
+		// 游戏循环：简单的轮流行动 (暂不考虑阵亡)
+		// 实际开发中这里会是一个 while(!gameOver) 循环
+		// 为了测试方便，我们先只跑第一名玩家的一个回合
+		const firstPlayer = this.players[0];
+		if (firstPlayer) {
+			await this.runTurn(firstPlayer);
+		}
+	}
+	// 核心：运行一个完整回合
+	async runTurn(player: Player) {
+		this.currentTurnPlayerId = player.id;
+		Logger.phase(player.id, '回合开始');
+
+		await this.events.emit('TurnStart', { game: this, player });
+
+		for (const phase of PHASE_ORDER) {
+			this.currentPhase = phase;
+			Logger.phase(player.id, `${phase} 阶段`);
+
+			// 1. 阶段开始事件
+			await this.events.emit('PhaseStart', {
+				game: this,
+				player,
+				data: { phase }
+			});
+
+			// 2. 处理阶段默认逻辑
+			await this.handlePhaseLogic(player, phase);
+
+			// 3. 阶段结束事件
+			await this.events.emit('PhaseEnd', {
+				game: this,
+				player,
+				data: { phase }
+			});
+		}
+
+		Logger.phase(player.id, '回合结束');
+		await this.events.emit('TurnEnd', { game: this, player });
+	}
+
+	// 处理每个阶段的默认行为
+	private async handlePhaseLogic(player: Player, phase: string) {
+		switch (phase) {
+			case 'draw':
+				// 默认摸两张牌
+				Logger.info(`${player.id} 执行摸牌逻辑`);
+				// 这里调用 player.draw(2)，但我们需要先给 Player 加这个方法
+				await this.performDraw(player, 2);
+				break;
+			case 'play':
+				// Headless 模式下，出牌阶段通常留空，等待 "UseCard" 事件触发
+				Logger.info('等待出牌...');
+				break;
+			case 'discard':
+				// 检查手牌上限 (暂时略过具体算法)
+				Logger.info('检查弃牌...');
+				break;
+		}
+	}
+
+	// 封装摸牌动作，因为"摸牌"也是一个事件
+	async performDraw(player: Player, count: number) {
+		// 1. 实际加牌
+		player.hand.push(...Array(count).fill('未知牌'));
+
+		// 2. 触发事件 (供技能监听，如：摸牌时触发...)
+		await this.events.emit('DrawCard', {
+			game: this,
+			player,
+			data: { count }
+		});
 	}
 }

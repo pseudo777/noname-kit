@@ -37,5 +37,12 @@ export default defineConfig(
 				svelteConfig
 			}
 		}
+	},
+	// --- 在这里添加自定义规则 ---
+	{
+		rules: {
+			'@typescript-eslint/no-explicit-any': 'off', // 允许显式使用 any
+			'@typescript-eslint/no-unused-vars': 'warn' // 未使用的变量改为警告而不是报错
+		}
 	}
 );
