@@ -49,5 +49,24 @@ describe('基本牌逻辑测试', () => {
 		// 4. 验证
 		expect(p1.hand.length).toBe(0); // 牌用掉了
 		expect(damageTriggered).toBe(true); // 伤害事件触发了
+		expect(p2.hp).toBe(2); // 3 - 1 = 2
+	});
+	it('伤害导致濒死', async () => {
+		// 让 P2 只剩 1 血
+		p2.hp = 1;
+
+		// 监听濒死事件
+		let dyingTriggered = false;
+		game.events.on('Dying', async (ctx) => {
+			if (ctx.player?.id === 'p2') dyingTriggered = true;
+		});
+
+		// 砍一刀
+		const shaCard: CardInstance = { id: 'kill-shoot', name: 'sha', suit: 'heart', point: 10 };
+		p1.gainCard(shaCard);
+		await p1.useCard(game, 'kill-shoot', [p2]);
+
+		expect(p2.hp).toBe(0);
+		expect(dyingTriggered).toBe(true);
 	});
 });

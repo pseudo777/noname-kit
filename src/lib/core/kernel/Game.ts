@@ -2,6 +2,7 @@
 import { EventBus } from './EventBus';
 import { Player } from '../entities/Player';
 import { Logger } from './Logger';
+import { setupDamageRules } from '../rules/damage';
 import { PHASE_ORDER, type PhaseName } from '../constants'; // 引入常量
 //import type { EventName } from '../types'; // 引入类型
 
@@ -12,6 +13,11 @@ export class Game {
 
 	players: Player[] = [];
 	events = new EventBus();
+
+	constructor() {
+		// 在构造时就挂载核心规则
+		setupDamageRules(this);
+	}
 
 	addPlayer(player: Player) {
 		this.players.push(player);
