@@ -11,6 +11,8 @@ export class Player {
 	maxHp: number;
 	hand: CardInstance[] = [];
 	skills: string[] = [];
+	// [新增] 装备区
+	equips: CardInstance[] = [];
 
 	constructor(id: string, maxHp: number = 4) {
 		this.id = id;
@@ -94,8 +96,80 @@ export class Player {
 		return null;
 	}
 
+	// 动态添加技能
+	addSkill(game: Game, skillName: string) {
+		if (this.skills.includes(skillName)) return; // 已有就不重复加
+		this.skills.push(skillName);
+
+		// 立即注册监听
+		const def = skillRegistry.get(skillName);
+		if (def && def.trigger) {
+			for (const [eventName, handler] of Object.entries(def.trigger)) {
+				game.events.on(eventName as any, async (ctx) => {
+					// 这里需要重新获取当前的 skills 列表判断是否还有这个技能
+					// 因为闭包里的 handler 是旧的，所以要动态判断
+					if (this.skills.includes(skillName)) {
+						await handler(ctx, this);
+					}
+				});
+			}
+		}
+	}
+
+	// 动态移除技能
+	removeSkill(skillName: string) {
+		this.skills = this.skills.filter((s) => s !== skillName);
+		// EventBus 里的监听器没法物理移除（因为我们没存引用），
+		// 但我们在 handler 里加了判断 `if (this.skills.includes...)`，所以逻辑上移除了。
+	}
+
+	// 装备一件物品
+	async equip(game: Game, card: CardInstance) {
+		const def = cardRegistry.get(card.name);
+		if (!def || def.type !== 'equip' || !def.subtype) return;
+
+		// 1. 检查是否有同槽位的旧装备
+		const oldEquipIdx = this.equips.findIndex((c) => {
+			const cDef = cardRegistry.get(c.name);
+			return cDef?.subtype === def.subtype;
+		});
+
+		if (oldEquipIdx !== -1) {
+			const oldCard = this.equips[oldEquipIdx];
+			const oldDef = cardRegistry.get(oldCard.name);
+
+			// 移除旧装备
+			this.equips.splice(oldEquipIdx, 1);
+			Logger.info(`♻️ ${this.id} 弃置了旧装备 【${oldDef?.displayName}】`);
+
+			// 失去旧技能
+			if (oldDef?.equipSkill) {
+				this.removeSkill(oldDef.equipSkill);
+			}
+
+			// TODO: 旧装备进入弃牌堆
+		}
+
+		// 2. 穿上新装备
+		this.equips.push(card);
+		Logger.info(`🛡️ ${this.id} 装备了 【${def.displayName}】`);
+
+		// 3. 获得新技能
+		if (def.equipSkill) {
+			this.addSkill(game, def.equipSkill);
+		}
+	}
+
 	// 辅助方法：模拟获得一张具体牌 (方便测试用)
 	gainCard(card: CardInstance) {
 		this.hand.push(card);
+	}
+	// 辅助：获取攻击距离
+	getAttackRange(): number {
+		const weapon = this.equips.find((c) => cardRegistry.get(c.name)?.subtype === 'weapon');
+		if (weapon) {
+			return cardRegistry.get(weapon.name)?.attackRange || 1;
+		}
+		return 1; // 默认距离
 	}
 }

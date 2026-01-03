@@ -1,7 +1,7 @@
 // src/lib/core/types.ts
 import type { Game } from './kernel/Game';
 import type { Player } from './entities/Player';
-import type { Suit, CardType } from './constants';
+import type { Suit, CardType, EquipSubtype } from './constants';
 
 // 1. 事件名定义
 export type EventName =
@@ -43,6 +43,9 @@ export interface CardDefinition {
 	displayName: string; // 显示名 (如 "杀")
 	type: CardType;
 	description?: string;
+	subtype?: EquipSubtype; // 只有 type="equip" 时才有
+	attackRange?: number; // 只有 weapon 才有
+	equipSkill?: string; // 装备自带的技能ID (如 "bagua_skill")
 
 	// 核心逻辑：使用卡牌时的效果
 	// 这里我们传入使用者和目标

@@ -4,6 +4,7 @@ import { Player } from '../entities/Player';
 import { Logger } from './Logger';
 import { setupDamageRules } from '../rules/damage';
 import { PHASE_ORDER, type PhaseName } from '../constants'; // 引入常量
+import { cardRegistry } from '../managers/CardRegistry';
 //import type { EventName } from '../types'; // 引入类型
 
 export class Game {
@@ -105,5 +106,35 @@ export class Game {
 			player,
 			data: { count }
 		});
+	}
+
+	// 计算两个玩家之间的距离
+	getDistance(from: Player, to: Player): number {
+		if (from === to) return 0;
+
+		// 1. 基础物理距离 (简化版：假设按数组索引排列，不做环形处理先)
+		let dist = Math.abs(this.players.indexOf(from) - this.players.indexOf(to));
+		// 环形修正 (比如 5 人局，1号和5号距离是 1)
+		const n = this.players.length;
+		if (dist > n / 2) {
+			dist = n - dist;
+		}
+
+		// 2. 进攻马 (-1马)
+		const hasOffHorse = from.equips.some((c) => cardRegistry.get(c.name)?.subtype === 'off_horse');
+		if (hasOffHorse) dist = Math.max(1, dist - 1);
+
+		// 3. 防御马 (+1马)
+		const hasDefHorse = to.equips.some((c) => cardRegistry.get(c.name)?.subtype === 'def_horse');
+		if (hasDefHorse) dist += 1;
+
+		return dist;
+	}
+
+	// 判定是否在攻击范围内
+	inAttackRange(from: Player, to: Player): boolean {
+		const dist = this.getDistance(from, to);
+		const range = from.getAttackRange();
+		return dist <= range;
 	}
 }

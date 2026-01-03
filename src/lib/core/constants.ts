@@ -18,3 +18,6 @@ export type Suit = (typeof SUITS)[number];
 
 export const CARD_TYPES = ['basic', 'scroll', 'equip'] as const;
 export type CardType = (typeof CARD_TYPES)[number];
+
+export const EQUIP_SUBTYPE = ['weapon', 'armor', 'def_horse', 'off_horse'] as const;
+export type EquipSubtype = (typeof EQUIP_SUBTYPE)[number];
