@@ -1,7 +1,7 @@
 // src/lib/core/entities/Player.ts
 import { skillRegistry } from '../managers/SkillRegistry';
 import type { Game } from '../kernel/Game';
-import type { CardInstance } from '../types';
+import type { CardInstance, CardMatcher } from '../types';
 import { cardRegistry } from '../managers/CardRegistry';
 import { Logger } from '../kernel/Logger';
 
@@ -67,6 +67,31 @@ export class Player {
 
 		// 5. 执行卡牌具体效果
 		await def.execute({ game, player: this, data: { card } }, targets);
+	}
+
+	// 核心交互方法：请求打出一张牌
+	// 参数 matcher: 告诉玩家需要什么样的牌 (比如：需要"闪")
+	async askForCard(game: Game, matcher: CardMatcher): Promise<CardInstance | null> {
+		Logger.info(`❓ 系统询问 ${this.id} 出牌...`);
+
+		// --- 临时 AI 逻辑 ---
+		// 遍历手牌，找到第一张符合条件的牌
+		const cardToUse = this.hand.find((c) => matcher(c));
+
+		if (cardToUse) {
+			Logger.info(`🤖 ${this.id} 自动响应，打出了 【${cardToUse.name}】`);
+
+			// 从手牌移除 (进入弃牌堆逻辑后续完善，这里先简单移除)
+			this.hand = this.hand.filter((c) => c !== cardToUse);
+
+			// 触发 "Respond" 事件 (如果需要)
+			// await game.events.emit("Respond", ...);
+
+			return cardToUse;
+		}
+
+		Logger.info(`🤷‍♂️ ${this.id} 放弃/无牌可出`);
+		return null;
 	}
 
 	// 辅助方法：模拟获得一张具体牌 (方便测试用)

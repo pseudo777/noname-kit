@@ -57,3 +57,6 @@ export interface CardInstance {
 	suit: Suit;
 	point: number; // 1-13
 }
+
+// 卡牌过滤器函数类型
+export type CardMatcher = (card: CardInstance) => boolean;

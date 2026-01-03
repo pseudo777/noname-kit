@@ -15,22 +15,43 @@ export const SHA: CardDefinition = {
 
 		if (!target) return;
 
-		Logger.info(`🗡️ [杀] 的效果指向 -> ${target.id}`);
+		Logger.info(`🗡️ [杀] 指向 -> ${target.id}，正在询问【闪】...`);
 
-		// 标准流程：
-		// 1. 询问目标是否出【闪】(Headless 模式下这一步比较难模拟，我们先跳过，直接造成伤害)
-		// 2. 只有没闪避才造成伤害
+		// [核心修改] 询问目标打出闪
+		const responseCard = await target.askForCard(game, (card) => card.name === 'shan');
 
-		// 简化版：直接造成伤害
-		// 我们需要触发 Damage 事件
-		await game.events.emit('Damage', {
-			game,
-			player: target, // 受伤的是目标
-			data: {
-				amount: 1,
-				source: source, // 伤害来源是出牌者
-				card: ctx.data?.card // 伤害来源的牌
-			}
-		});
+		if (responseCard) {
+			// 对方出了闪
+			Logger.info(`🛡️ ${target.id} 躲过了攻击！`);
+			// 杀被抵消，流程结束
+		} else {
+			// 对方没出闪
+			Logger.info(`💔 ${target.id} 未能躲避，受到伤害`);
+
+			await game.events.emit('Damage', {
+				game,
+				player: target,
+				data: {
+					amount: 1,
+					source: source,
+					card: ctx.data?.card
+				}
+			});
+		}
+	}
+};
+
+export const SHAN: CardDefinition = {
+	name: 'shan',
+	displayName: '闪',
+	type: 'basic',
+	description: '抵消【杀】的效果。',
+
+	// 闪通常是被动打出的，主动使用通常没效果(或者只能在自己回合当废牌出)
+	execute: async (ctx, targets) => {
+		// 闪的主动逻辑一般为空
+		Logger.info(
+			`⚠️ ${ctx.player?.id} 主动使用了【闪】，但通常没有效果${targets.length > 0 ? '。' : '！'}`
+		);
 	}
 };
