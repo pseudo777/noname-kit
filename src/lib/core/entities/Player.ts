@@ -53,6 +53,16 @@ export class Player {
 			return;
 		}
 
+		// 3. 合法性检查
+		// 构造一个临时的 context
+		const ctx = { game, player: this, data: { card } };
+
+		// 如果定义了 canUse 且 返回 false，则禁止使用
+		if (def.canUse && !def.canUse(ctx, targets)) {
+			Logger.info(`🚫 ${this.id} 试图使用 【${def.displayName}】 但不合法`);
+			return;
+		}
+
 		Logger.info(`🎴 ${this.id} 使用了 【${def.displayName}】 ${card.suit}-${card.point}`);
 
 		// 3. 触发 UseCard 事件 (供技能监听，如无懈可击)

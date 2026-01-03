@@ -8,6 +8,32 @@ export const SHA: CardDefinition = {
 	type: 'basic',
 	description: '出牌阶段，对你攻击范围内的一名角色使用。',
 
+	// 限制条件
+	canUse: (ctx, targets) => {
+		const game = ctx.game;
+		const user = ctx.player!;
+
+		// 1. 必须有目标
+		if (targets.length !== 1) return false;
+
+		const target = targets[0];
+
+		// 2. 不能杀自己
+		if (user === target) return false;
+
+		// 3. 必须在攻击范围内
+		// 使用我们在 Game 中刚写的 inAttackRange
+		if (!game.inAttackRange(user, target)) {
+			Logger.info(`❌ 目标 ${target.id} 不在 ${user.id} 的攻击范围内`);
+			return false;
+		}
+
+		// 4. (可选) 检查是否受到“乐不思蜀”限制等
+		// 5. (可选) 检查每回合使用次数限制 (诸葛连弩除外) -> 这个比较复杂，先略过
+
+		return true;
+	},
+
 	execute: async (ctx, targets) => {
 		const game = ctx.game;
 		const source = ctx.player!;

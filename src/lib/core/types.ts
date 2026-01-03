@@ -47,6 +47,9 @@ export interface CardDefinition {
 	attackRange?: number; // 只有 weapon 才有
 	equipSkill?: string; // 装备自带的技能ID (如 "bagua_skill")
 
+	// 检查卡牌是否可用
+	// 返回 true 表示可用，false 表示不可用
+	canUse?: (ctx: GameEventContext, targets: Player[]) => boolean;
 	// 核心逻辑：使用卡牌时的效果
 	// 这里我们传入使用者和目标
 	execute: (ctx: GameEventContext, targets: Player[]) => Promise<void>;
