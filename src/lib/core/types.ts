@@ -1,6 +1,7 @@
 // src/lib/core/types.ts
 import type { Game } from './kernel/Game';
 import type { Player } from './entities/Player';
+import type { Suit, CardType } from './constants';
 
 // 1. 事件名定义
 export type EventName =
@@ -23,3 +24,36 @@ export interface GameEventContext {
 
 // 3. 监听器签名
 export type EventHandler = (ctx: GameEventContext) => Promise<void>;
+
+// 4. 技能定义
+export interface SkillDefinition {
+	name: string;
+	displayName: string;
+	description: string;
+
+	// 触发器：拥有者(Player)也传进去
+	trigger?: Partial<
+		Record<EventName, (ctx: GameEventContext, skillOwner: Player) => Promise<void>>
+	>;
+}
+
+// 卡牌逻辑定义 (静态数据)
+export interface CardDefinition {
+	name: string; // 内部ID (如 "sha")
+	displayName: string; // 显示名 (如 "杀")
+	type: CardType;
+	description?: string;
+
+	// 核心逻辑：使用卡牌时的效果
+	// 这里我们传入使用者和目标
+	execute: (ctx: GameEventContext, targets: Player[]) => Promise<void>;
+}
+
+// 卡牌实例定义 (动态数据)
+// 这才是玩家手牌里真正存的东西
+export interface CardInstance {
+	id: string; // 唯一ID (UUID)
+	name: string; // 关联到 CardDefinition.name
+	suit: Suit;
+	point: number; // 1-13
+}

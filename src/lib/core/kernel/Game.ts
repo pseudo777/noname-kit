@@ -24,6 +24,8 @@ export class Game {
 	// 核心流程：开始
 	async start() {
 		Logger.info('游戏启动...');
+		// 初始化所有玩家的技能监听
+		this.players.forEach((p) => p.initSkills(this));
 		await this.events.emit('GameStart', { game: this });
 		// 游戏循环：简单的轮流行动 (暂不考虑阵亡)
 		// 实际开发中这里会是一个 while(!gameOver) 循环

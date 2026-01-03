@@ -12,3 +12,9 @@ export const PHASE_ORDER = [
 
 // 从数组自动推导类型： "prepare" | "judge" | ...
 export type PhaseName = (typeof PHASE_ORDER)[number];
+
+export const SUITS = ['spade', 'heart', 'club', 'diamond', 'none'] as const;
+export type Suit = (typeof SUITS)[number];
+
+export const CARD_TYPES = ['basic', 'scroll', 'equip'] as const;
+export type CardType = (typeof CARD_TYPES)[number];
