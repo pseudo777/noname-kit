@@ -81,3 +81,33 @@ export const SHAN: CardDefinition = {
 		);
 	}
 };
+
+export const TAO: CardDefinition = {
+	name: 'tao',
+	displayName: '桃',
+	type: 'basic',
+	description: '目标角色回复1点体力。',
+
+	// 主动使用限制：只能对自己用，且自己没满血
+	canUse: (ctx, targets) => {
+		const user = ctx.player!;
+		// 只能对自己使用 (濒死时的被动使用不走这个检查，走 askForCard 的 matcher)
+		if (targets.length > 0 && targets[0] !== user) return false;
+
+		// 满血不能吃桃
+		return user.hp < user.maxHp;
+	},
+
+	execute: async (ctx, targets) => {
+		const game = ctx.game;
+		// 目标通常是自己 (除非有技能改变目标，或者濒死救援时指定了被救者)
+		// 在濒死救援中，targets[0] 应该是濒死的那个人
+		const target = targets[0] || ctx.player!;
+
+		await game.events.emit('Recover', {
+			game,
+			player: target, // 回血的人
+			data: { amount: 1, source: ctx.player, card: ctx.data?.card }
+		});
+	}
+};

@@ -14,6 +14,7 @@ export type EventName =
 	| 'UseCard'
 	| 'Damage'
 	| 'Judge'
+	| 'Recover'
 	| 'Dying';
 
 // 2. 事件上下文

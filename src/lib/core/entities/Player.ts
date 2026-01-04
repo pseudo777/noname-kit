@@ -75,8 +75,13 @@ export class Player {
 		});
 
 		// 4. 结算弃牌 (简单逻辑：从手牌移除)
-		// 实际游戏中有些牌可能不进弃牌堆(如装备)，这里先简化
+		// [修改这里]：移除手牌并处理去向
 		this.hand.splice(cardIdx, 1);
+		// 如果是装备牌，execute 里会把它放到装备区，所以不用弃置
+		// 如果是基本牌或锦囊，通常用完即弃
+		if (def.type !== 'equip') {
+			game.deck.discard([card]);
+		}
 
 		// 5. 执行卡牌具体效果
 		await def.execute({ game, player: this, data: { card } }, targets);
