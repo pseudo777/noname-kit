@@ -1,0 +1,10 @@
+[
+  { "name": "sha", "suit": "spade", "point": 7 },
+  { "name": "sha", "suit": "heart", "point": 10 },
+  { "name": "sha", "suit": "club", "point": 8 },
+  { "name": "shan", "suit": "diamond", "point": 2 },
+  { "name": "shan", "suit": "heart", "point": 2 },
+  { "name": "tao", "suit": "heart", "point": 6 },
+  { "name": "tao", "suit": "diamond", "point": 12 },
+  { "name": "lightning", "suit": "spade", "point": 1 }
+]

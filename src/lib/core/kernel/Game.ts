@@ -6,9 +6,8 @@ import { setupDamageRules } from '../rules/damage';
 import { PHASE_ORDER, type PhaseName } from '../constants'; // 引入常量
 import { cardRegistry } from '../managers/CardRegistry';
 import { Deck } from './Deck';
-import { generateTestDeck } from '../utils/deckGenerator';
-import type { CardInstance } from '../types';
-//import type { EventName } from '../types'; // 引入类型
+import type { CardInstance, GameResult } from '../types';
+import { getStandardDeck } from '$lib/packages/standard';
 
 export class Game {
 	// 记录当前回合信息
@@ -18,15 +17,17 @@ export class Game {
 	players: Player[] = [];
 	events = new EventBus();
 	deck = new Deck();
-	winner: Player | null = null; // 记录赢家
+	winner: string | null = null; // 记录赢家
 
-	// [新增] 检查游戏是否结束
+	// [新增] 胜利条件策略插槽
+	// 默认为空函数，不执行任何检查
+	ruleCheckGameOver: (game: Game) => GameResult | null = () => null;
+
 	checkGameOver(): boolean {
-		// 简单逻辑：只剩一个人活着就结束
-		const alivePlayers = this.players.filter((p) => p.hp > 0);
-
-		if (alivePlayers.length <= 1) {
-			this.winner = alivePlayers[0] || null;
+		// 委托给外部注入的规则函数
+		const result = this.ruleCheckGameOver(this);
+		if (result) {
+			this.winner = result.winner;
 			return true;
 		}
 		return false;
@@ -50,7 +51,7 @@ export class Game {
 		Logger.info('游戏启动...');
 		// 初始化牌堆
 		// 实际开发中这里会加载 standard_cards.json
-		this.deck.init(generateTestDeck(50));
+		this.deck.init(getStandardDeck());
 		// 初始化所有玩家的技能监听
 		this.players.forEach((p) => p.initSkills(this));
 		await this.events.emit('GameStart', { game: this });
@@ -108,8 +109,8 @@ export class Game {
 				// [修改] 调用 AI 出牌
 				await player.aiPlay(this);
 				break;
-			case 'discard': // [新增] 简单的弃牌逻辑：弃到当前血量
-			{
+			case 'discard': {
+				// [新增] 简单的弃牌逻辑：弃到当前血量
 				const toDiscardCount = Math.max(0, player.hand.length - player.hp);
 				if (toDiscardCount > 0) {
 					const cards = player.hand.splice(0, toDiscardCount);

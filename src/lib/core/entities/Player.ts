@@ -5,6 +5,7 @@ import type { CardInstance, CardMatcher } from '../types';
 import { cardRegistry } from '../managers/CardRegistry';
 import { Logger } from '../kernel/Logger';
 import { characterRegistry } from '../managers/CharacterRegistry';
+import type { Gender, Nationality, Role } from '../constants';
 
 export class Player {
 	id: string;
@@ -16,6 +17,11 @@ export class Player {
 	equips: CardInstance[] = [];
 	judgeArea: CardInstance[] = []; // [新增] 判定区
 	characterId?: string; // 记录当前选用的武将ID
+	// [新增] 身份与属性
+	role: Role = 'none';
+	roleRevealed: boolean = false; // 是否亮明身份
+	nationality: Nationality = 'qun'; // 默认为群，选将后覆盖
+	gender: Gender = 'none';
 
 	constructor(id: string, maxHp: number = 4) {
 		this.id = id;
@@ -222,8 +228,11 @@ export class Player {
 		this.maxHp = charDef.maxHp;
 		this.hp = charDef.maxHp; // 默认满血
 		// (主公+1体力上限的逻辑通常在 Game 层处理，这里先不管)
+		// 2. 设置属性
+		this.nationality = charDef.nationality;
+		this.gender = charDef.gender;
 
-		// 2. 加载技能
+		// 3. 加载技能
 		// 清空旧技能（如果有）
 		this.skills = [];
 		charDef.skills.forEach((skillName) => {

@@ -1,0 +1,27 @@
+[
+	{
+		"name": "sha",
+		"displayName": "杀",
+		"type": "basic",
+		"description": "出牌阶段，对攻击范围内的一名角色使用。"
+	},
+	{
+		"name": "shan",
+		"displayName": "闪",
+		"type": "basic",
+		"description": "抵消【杀】的效果。"
+	},
+	{
+		"name": "tao",
+		"displayName": "桃",
+		"type": "basic",
+		"description": "回合内回复1点体力；濒死时回复1点体力。"
+	},
+	{
+		"name": "lightning",
+		"displayName": "闪电",
+		"type": "scroll",
+		"subtype": "delayed",
+		"description": "判定阶段进行判定：若为黑桃2~9则造成3点雷电伤害，否则移动到下家。"
+	}
+]

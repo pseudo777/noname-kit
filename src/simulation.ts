@@ -1,29 +1,13 @@
 // src/simulation.ts
 import { Game } from './lib/core/kernel/Game';
 import { Player } from './lib/core/entities/Player';
-import { characterRegistry } from './lib/core/managers/CharacterRegistry';
-import { skillRegistry } from './lib/core/managers/SkillRegistry';
-import { cardRegistry } from './lib/core/managers/CardRegistry';
-import { generateTestDeck } from './lib/core/utils/deckGenerator';
 import { Logger } from './lib/core/kernel/Logger';
 
-// 引入所有内容
-import { CAOCAO, GUOJIA } from './lib/core/characters/standard';
-import { SHA } from './lib/core/cards/basic';
-import { SHAN, TAO } from './lib/core/cards/basic';
-import { YIJI } from './lib/core/skills/standard'; // 确保这里有遗计
-import { LIGHTNING_SKILL } from './lib/core/skills/tricks';
-import { LIGHTNING } from './lib/core/cards/scrolls';
+// [修改] 引入标准包加载器
+import { loadStandardPackage, getStandardDeck } from './lib/packages/standard';
 
-// 注册所有资源
-skillRegistry.register(YIJI);
-skillRegistry.register(LIGHTNING_SKILL);
-cardRegistry.register(SHA);
-cardRegistry.register(SHAN);
-cardRegistry.register(TAO);
-cardRegistry.register(LIGHTNING);
-characterRegistry.register(CAOCAO);
-characterRegistry.register(GUOJIA);
+// [修改] 执行加载
+loadStandardPackage();
 
 async function run() {
 	Logger.info('🎲 === 三国杀模拟对战开始 === 🎲');
@@ -31,7 +15,7 @@ async function run() {
 	const game = new Game();
 
 	// 初始化牌堆 (来 100 张牌)
-	game.deck.init(generateTestDeck(100));
+	game.deck.init(getStandardDeck());
 
 	const p1 = new Player('AI_CC');
 	const p2 = new Player('AI_GJ');
@@ -63,7 +47,7 @@ async function run() {
 	}
 
 	if (game.winner) {
-		Logger.info(`\n🏆 游戏结束！获胜者是：${game.winner.id} (${game.winner.characterId})`);
+		Logger.info(`\n🏆 游戏结束！获胜者是：${game.winner} `);
 	} else {
 		Logger.info('\n🤝 20回合平局');
 	}

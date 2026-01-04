@@ -1,0 +1,18 @@
+[
+	{
+		"id": "caocao",
+		"displayName": "曹操",
+		"nationality": "wei",
+		"gender": "male",
+		"maxHp": 4,
+		"skills": ["jianxiong"]
+	},
+	{
+		"id": "guojia",
+		"displayName": "郭嘉",
+		"nationality": "wei",
+		"gender": "male",
+		"maxHp": 3,
+		"skills": ["tiandu", "yiji"]
+	}
+]
