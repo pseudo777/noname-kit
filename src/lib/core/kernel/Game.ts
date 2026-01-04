@@ -18,6 +18,19 @@ export class Game {
 	players: Player[] = [];
 	events = new EventBus();
 	deck = new Deck();
+	winner: Player | null = null; // 记录赢家
+
+	// [新增] 检查游戏是否结束
+	checkGameOver(): boolean {
+		// 简单逻辑：只剩一个人活着就结束
+		const alivePlayers = this.players.filter((p) => p.hp > 0);
+
+		if (alivePlayers.length <= 1) {
+			this.winner = alivePlayers[0] || null;
+			return true;
+		}
+		return false;
+	}
 
 	constructor() {
 		// 在构造时就挂载核心规则
@@ -92,13 +105,19 @@ export class Game {
 				await this.performDraw(player, 2);
 				break;
 			case 'play':
-				// Headless 模式下，出牌阶段通常留空，等待 "UseCard" 事件触发
-				Logger.info('等待出牌...');
+				// [修改] 调用 AI 出牌
+				await player.aiPlay(this);
 				break;
-			case 'discard':
-				// 检查手牌上限 (暂时略过具体算法)
-				Logger.info('检查弃牌...');
+			case 'discard': // [新增] 简单的弃牌逻辑：弃到当前血量
+			{
+				const toDiscardCount = Math.max(0, player.hand.length - player.hp);
+				if (toDiscardCount > 0) {
+					const cards = player.hand.splice(0, toDiscardCount);
+					this.deck.discard(cards);
+					Logger.info(`🗑️ ${player.id} 弃置了 ${cards.length} 张牌`);
+				}
 				break;
+			}
 		}
 	}
 

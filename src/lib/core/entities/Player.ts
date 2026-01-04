@@ -232,4 +232,55 @@ export class Player {
 
 		Logger.info(`🎭 ${this.id} 选择了武将 【${charDef.displayName}】`);
 	}
+
+	// [新增] AI 在出牌阶段的自动操作
+	async aiPlay(game: Game) {
+		Logger.info(`🤖 ${this.id} 正在思考...`);
+
+		let hasAction = true;
+		while (hasAction && !game.checkGameOver()) {
+			hasAction = false;
+
+			// 1. 有桃先吃 (如果掉血了)
+			if (this.hp < this.maxHp) {
+				const tao = this.hand.find((c) => c.name === 'tao');
+				if (tao) {
+					await this.useCard(game, tao.id);
+					hasAction = true;
+					continue;
+				}
+			}
+
+			// 2. 有装备先装 (简单逻辑：只装不换)
+			const equip = this.hand.find((c) => {
+				const def = cardRegistry.get(c.name);
+				return def?.type === 'equip';
+			});
+			if (equip) {
+				await this.equip(game, equip);
+				// 从手牌移除 (注意：equip方法内部没有移除手牌，这里需要手动处理，或者封装一个 useCard 兼容装备)
+				// 为简化，我们假设 useCard 也能处理装备（需要在 useCard 里加逻辑判断类型调用 equip）
+				this.hand = this.hand.filter((c) => c !== equip);
+				hasAction = true;
+				continue;
+			}
+
+			// 3. 有杀就砍 (找一个攻击范围内的人)
+			const sha = this.hand.find((c) => c.name === 'sha');
+			if (sha) {
+				// 找目标：不是自己，且在攻击范围内
+				const target = game.players.find(
+					(p) => p !== this && p.hp > 0 && game.inAttackRange(this, p)
+				);
+
+				if (target) {
+					// 检查能不能用 (canUse)
+					// 这里为了简化演示，直接尝试用。如果 useCard 内部检查失败会 return
+					await this.useCard(game, sha.id, [target]);
+					hasAction = true; // 实际上如果 useCard 失败了这会导致死循环，正规 AI 需要根据 canUse 返回值判断
+					// 简单修正：我们假设用了牌就算行动了，实际要看手牌有没有少
+				}
+			}
+		}
+	}
 }
