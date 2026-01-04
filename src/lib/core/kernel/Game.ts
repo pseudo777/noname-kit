@@ -7,6 +7,7 @@ import { PHASE_ORDER, type PhaseName } from '../constants'; // 引入常量
 import { cardRegistry } from '../managers/CardRegistry';
 import { Deck } from './Deck';
 import { generateTestDeck } from '../utils/deckGenerator';
+import type { CardInstance } from '../types';
 //import type { EventName } from '../types'; // 引入类型
 
 export class Game {
@@ -149,5 +150,35 @@ export class Game {
 		const dist = this.getDistance(from, to);
 		const range = from.getAttackRange();
 		return dist <= range;
+	}
+	// [核心] 进行一次判定
+	async judge(player: Player): Promise<CardInstance> {
+		Logger.info(`⚖️ ${player.id} 开始判定...`);
+
+		// 1. 从牌堆顶拿一张
+		const cards = this.deck.draw(1);
+		if (cards.length === 0) throw new Error('牌堆没牌了，无法判定'); // 理论上 deck.draw 会自动洗牌，这里防万一
+		const judgeCard = cards[0];
+
+		Logger.info(`🃏 判定结果：【${judgeCard.suit} ${judgeCard.point}】`);
+
+		// 2. 触发 "Judge" 事件 (这是给司马懿/张角改判的机会)
+		// 这里的 data.card 是引用，技能如果修改了 data.card，判定结果就会变
+		const ctx = { game: this, player, data: { card: judgeCard } };
+		await this.events.emit('Judge', ctx);
+
+		// 3. 最终结果
+		const finalCard = ctx.data.card;
+
+		// 4. 判定牌通常进入弃牌堆
+		this.deck.discard([finalCard]);
+
+		return finalCard;
+	}
+
+	// [新增] 获取下家 (用于闪电移动)
+	getNextPlayer(current: Player): Player {
+		const idx = this.players.indexOf(current);
+		return this.players[(idx + 1) % this.players.length];
 	}
 }

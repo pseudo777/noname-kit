@@ -13,6 +13,7 @@ export type EventName =
 	| 'DrawCard'
 	| 'UseCard'
 	| 'Damage'
+	| 'Judge'
 	| 'Dying';
 
 // 2. 事件上下文

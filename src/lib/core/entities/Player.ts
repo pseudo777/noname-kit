@@ -13,6 +13,7 @@ export class Player {
 	skills: string[] = [];
 	// [新增] 装备区
 	equips: CardInstance[] = [];
+	judgeArea: CardInstance[] = []; // [新增] 判定区
 
 	constructor(id: string, maxHp: number = 4) {
 		this.id = id;
@@ -167,6 +168,25 @@ export class Player {
 		// 3. 获得新技能
 		if (def.equipSkill) {
 			this.addSkill(game, def.equipSkill);
+		}
+	}
+
+	// [新增] 辅助：加入判定区
+	addToJudgeArea(game: Game, card: CardInstance, skillName?: string) {
+		this.judgeArea.push(card);
+		Logger.info(`⚡️ ${this.id} 的判定区增加了 【${card.name}】`);
+
+		// 如果这张判定牌带有技能（如闪电），需要把技能挂在玩家身上
+		if (skillName) {
+			this.addSkill(game, skillName);
+		}
+	}
+
+	// [新增] 辅助：移除判定牌
+	removeFromJudgeArea(card: CardInstance, skillName?: string) {
+		this.judgeArea = this.judgeArea.filter((c) => c !== card);
+		if (skillName) {
+			this.removeSkill(skillName);
 		}
 	}
 
