@@ -4,6 +4,7 @@ import type { Game } from '../kernel/Game';
 import type { CardInstance, CardMatcher } from '../types';
 import { cardRegistry } from '../managers/CardRegistry';
 import { Logger } from '../kernel/Logger';
+import { characterRegistry } from '../managers/CharacterRegistry';
 
 export class Player {
 	id: string;
@@ -14,6 +15,7 @@ export class Player {
 	// [新增] 装备区
 	equips: CardInstance[] = [];
 	judgeArea: CardInstance[] = []; // [新增] 判定区
+	characterId?: string; // 记录当前选用的武将ID
 
 	constructor(id: string, maxHp: number = 4) {
 		this.id = id;
@@ -206,5 +208,28 @@ export class Player {
 			return cardRegistry.get(weapon.name)?.attackRange || 1;
 		}
 		return 1; // 默认距离
+	}
+	// [新增] 选将逻辑
+	setCharacter(game: Game, charId: string) {
+		const charDef = characterRegistry.get(charId);
+		if (!charDef) {
+			console.error(`未找到武将: ${charId}`);
+			return;
+		}
+
+		this.characterId = charId;
+		// 1. 设置血量
+		this.maxHp = charDef.maxHp;
+		this.hp = charDef.maxHp; // 默认满血
+		// (主公+1体力上限的逻辑通常在 Game 层处理，这里先不管)
+
+		// 2. 加载技能
+		// 清空旧技能（如果有）
+		this.skills = [];
+		charDef.skills.forEach((skillName) => {
+			this.addSkill(game, skillName);
+		});
+
+		Logger.info(`🎭 ${this.id} 选择了武将 【${charDef.displayName}】`);
 	}
 }

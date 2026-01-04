@@ -16,7 +16,7 @@ export const YIJI: SkillDefinition = {
 				Logger.info(`⚡️ ${owner.id} 发动技能【遗计】`);
 				// 执行摸牌逻辑
 				// 注意：这里演示用，简单 push。正规应该调用 game.performDraw
-				ctx.game.performDraw(owner, 2);
+				await ctx.game.performDraw(owner, 2);
 				//
 				// owner.hand.push('遗计牌1', '遗计牌2');
 			}

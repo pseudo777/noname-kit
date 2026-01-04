@@ -1,7 +1,7 @@
 // src/lib/core/types.ts
 import type { Game } from './kernel/Game';
 import type { Player } from './entities/Player';
-import type { Suit, CardType, EquipSubtype } from './constants';
+import type { Suit, CardType, EquipSubtype, Nationality, Gender } from './constants';
 
 // 1. 事件名定义
 export type EventName =
@@ -68,3 +68,13 @@ export interface CardInstance {
 
 // 卡牌过滤器函数类型
 export type CardMatcher = (card: CardInstance) => boolean;
+
+// [新增] 武将定义
+export interface CharacterDefinition {
+	id: string; // 如 "caocao"
+	displayName: string; // 如 "曹操"
+	nationality: Nationality;
+	gender: Gender;
+	maxHp: number;
+	skills: string[]; // 初始技能列表 ["jianxiong"]
+}

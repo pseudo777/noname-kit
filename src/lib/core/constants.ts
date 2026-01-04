@@ -21,3 +21,9 @@ export type CardType = (typeof CARD_TYPES)[number];
 
 export const EQUIP_SUBTYPE = ['weapon', 'armor', 'def_horse', 'off_horse'] as const;
 export type EquipSubtype = (typeof EQUIP_SUBTYPE)[number];
+
+export const NATIONALITYS = ['wei', 'shu', 'wu', 'qun'] as const;
+export type Nationality = (typeof NATIONALITYS)[number];
+
+export const GENDERS = ['male', 'female'] as const;
+export type Gender = (typeof GENDERS)[number];
