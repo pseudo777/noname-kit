@@ -11,6 +11,14 @@ describe('Turn System (Round Flow)', () => {
 		game = new Game();
 		p1 = new Player('caocao', 4);
 		game.addPlayer(p1);
+		game.deck.init([
+			{ id: 'c1', name: 'sha', suit: 'spade', point: 1 },
+			{ id: 'c2', name: 'sha', suit: 'spade', point: 2 },
+			{ id: 'c3', name: 'sha', suit: 'spade', point: 3 },
+			{ id: 'c4', name: 'sha', suit: 'spade', point: 4 },
+			{ id: 'c5', name: 'sha', suit: 'spade', point: 5 },
+			{ id: 'c6', name: 'sha', suit: 'spade', point: 6 }
+		]);
 	});
 
 	it('should execute all 6 phases in order', async () => {

@@ -5,6 +5,8 @@ import { Logger } from './Logger';
 import { setupDamageRules } from '../rules/damage';
 import { PHASE_ORDER, type PhaseName } from '../constants'; // 引入常量
 import { cardRegistry } from '../managers/CardRegistry';
+import { Deck } from './Deck';
+import { generateTestDeck } from '../utils/deckGenerator';
 //import type { EventName } from '../types'; // 引入类型
 
 export class Game {
@@ -14,6 +16,7 @@ export class Game {
 
 	players: Player[] = [];
 	events = new EventBus();
+	deck = new Deck();
 
 	constructor() {
 		// 在构造时就挂载核心规则
@@ -31,6 +34,9 @@ export class Game {
 	// 核心流程：开始
 	async start() {
 		Logger.info('游戏启动...');
+		// 初始化牌堆
+		// 实际开发中这里会加载 standard_cards.json
+		this.deck.init(generateTestDeck(50));
 		// 初始化所有玩家的技能监听
 		this.players.forEach((p) => p.initSkills(this));
 		await this.events.emit('GameStart', { game: this });
@@ -97,14 +103,21 @@ export class Game {
 
 	// 封装摸牌动作，因为"摸牌"也是一个事件
 	async performDraw(player: Player, count: number) {
-		// 1. 实际加牌
-		player.hand.push(...Array(count).fill('未知牌'));
+		// 1. 从牌堆拿真实的牌
+		const cards = this.deck.draw(count);
 
-		// 2. 触发事件 (供技能监听，如：摸牌时触发...)
+		if (cards.length > 0) {
+			// 2. 放入玩家手牌
+			player.hand.push(...cards);
+			Logger.info(`🎴 ${player.id} 摸了 ${cards.length} 张牌`);
+		}
+
+		// 3. 触发事件 (供技能监听，如英姿)
+		// 注意：data 里现在带上了具体的 cards，方便技能修改或查看
 		await this.events.emit('DrawCard', {
 			game: this,
 			player,
-			data: { count }
+			data: { count, cards }
 		});
 	}
 
